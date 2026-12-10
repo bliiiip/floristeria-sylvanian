@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Floristería Aldea Sylvanian</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; user-select: none; }
+    body { background: #f4efe6 url('fondo.jpg') center/cover no-repeat fixed; color: #4a3f35; display: flex; justify-content: center; align-items: center; min-height: 100dvh; padding: 12px; transition: background-image 0.4s ease; }
+    .phone { width: 84%; max-width: 280px; height: auto; gap: 6px; background: rgba(255, 252, 247, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; justify-content: center; padding: 14px 12px; border-radius: 26px; box-shadow: 0 12px 32px rgba(92, 74, 56, 0.25); border: 2.5px solid rgba(255, 255, 255, 0.9); position: relative; overflow: hidden; }
+    .display { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .logo-img { max-height: 54px; max-width: 85%; object-fit: contain; margin: 0; }
+    .brand-tag { font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px; color: #6f8760; font-weight: 700; margin: 0; background: rgba(255,255,255,0.88); padding: 2px 8px; border-radius: 20px; }
+    .hint { font-size: 11px; color: #4a3f35; margin: 2px 0 0 0; font-weight: 600; text-shadow: 0 1px 2px rgba(255,255,255,0.8); }
+    .number-input { font-size: 22px; font-weight: 700; letter-spacing: 2px; color: #4a3f35; height: 26px; line-height: 26px; margin: 0; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; justify-items: center; width: 100%; max-width: 185px; margin: 2px auto; }
+    .key { width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.88); border: 1.5px solid #f0e4d4; color: #4a3f35; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 2px 5px rgba(92, 74, 56, 0.08); transition: background 0.15s, transform 0.1s; }
+    .key:active { background: #f7e6ea; border-color: #e8b4c0; transform: scale(0.94); }
+    .key .num { font-size: 18px; font-weight: 600; line-height: 1; }
+    .key .sub { font-size: 7px; letter-spacing: 1px; color: #8c7e70; margin-top: 1px; font-weight: 600; }
+    .actions { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; width: 100%; max-width: 185px; margin: 4px auto 0; }
+    .call-btn { width: 50px; height: 50px; border-radius: 50%; background: #7aa36f; border: 2.5px solid #ffffff; color: white; font-size: 21px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(122, 163, 111, 0.4); }
+    .call-btn:active { transform: scale(0.94); }
+    .del-btn { background: rgba(255,255,255,0.85); border-radius: 50%; width: 38px; height: 38px; border: none; color: #8c7b6b; font-size: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+    .call-screen { position: absolute; inset: 0; background-color: rgba(252, 246, 238, 0.9); background-size: cover; background-position: center; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 30px 14px 24px; z-index: 10; text-align: center; }
+    .call-screen.active { display: flex; }
+    .call-overlay { position: absolute; inset: 0; background: rgba(255, 250, 244, 0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: -1; }
+    .caller-avatar { width: 76px; height: 76px; border-radius: 50%; background: #fff0f3; display: flex; justify-content: center; align-items: center; font-size: 38px; margin-bottom: 10px; border: 3px solid #ffffff; box-shadow: 0 6px 18px rgba(217, 130, 150, 0.25); }
+    .caller-name { font-size: 18px; font-weight: 700; color: #4a3f35; margin-bottom: 6px; }
+    .call-status { font-size: 13px; color: #587d4e; font-weight: 600; padding: 4px 12px; background: rgba(255,255,255,0.85); border-radius: 20px; }
+    .call-status.error { color: #c95b5b; }
+    .end-btn { width: 52px; height: 52px; border-radius: 50%; background: #e07a8c; border: 2.5px solid #ffffff; color: white; font-size: 22px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(224, 122, 140, 0.4); }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="display">
+    <img src="logo.png" alt="Logo" class="logo-img">
+    <div class="brand-tag">🌸 Centralita Floristería 🌸</div>
+    <div class="hint">Marca el teléfono de la tienda</div>
+    <div class="number-input" id="display"></div>
+  </div>
+  <div class="keypad">
+    <button type="button" class="key" data-key="1" onclick="press('1')"><span class="num">1</span><span class="sub">&nbsp;</span></button>
+    <button type="button" class="key" data-key="2" onclick="press('2')"><span class="num">2</span><span class="sub">ABC</span></button>
+    <button type="button" class="key" data-key="3" onclick="press('3')"><span class="num">3</span><span class="sub">DEF</span></button>
+    <button type="button" class="key" data-key="4" onclick="press('4')"><span class="num">4</span><span class="sub">GHI</span></button>
+    <button type="button" class="key" data-key="5" onclick="press('5')"><span class="num">5</span><span class="sub">JKL</span></button>
+    <button type="button" class="key" data-key="6" onclick="press('6')"><span class="num">6</span><span class="sub">MNO</span></button>
+    <button type="button" class="key" data-key="7" onclick="press('7')"><span class="num">7</span><span class="sub">PQRS</span></button>
+    <button type="button" class="key" data-key="8" onclick="press('8')"><span class="num">8</span><span class="sub">TUV</span></button>
+    <button type="button" class="key" data-key="9" onclick="press('9')"><span class="num">9</span><span class="sub">WXYZ</span></button>
+    <button type="button" class="key" data-key="*" onclick="press('*')"><span class="num">*</span></button>
+    <button type="button" class="key" data-key="0" onclick="press('0')"><span class="num">0</span><span class="sub">+</span></button>
+    <button type="button" class="key" data-key="#" onclick="press('#')"><span class="num">#</span></button>
+  </div>
+  <div class="actions">
+    <div></div>
+    <button type="button" class="call-btn" id="callBtn" onclick="startCall()">📞</button>
+    <button type="button" class="del-btn" id="delBtn" onclick="del()">⌫</button>
+  </div>
+  <div class="call-screen" id="callScreen">
+    <div class="call-overlay"></div>
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="caller-avatar" id="callerAvatar">💐</div>
+      <div class="caller-name" id="callerTitle">Llamando...</div>
+      <div class="call-status" id="callStatus">Conectando con la aldea...</div>
+    </div>
+    <button type="button" class="end-btn" onclick="endCall()">📵</button>
+  </div>
+</div>
+<audio id="clueAudio" preload="auto"></audio>
+<script>
+  const FONDO_INICIAL = "fondo.jpg";
+  const AGENDA = {
+    "5551985": {
+      nombre: "Floristería Aldea Sylvanian",
+      audio: "floristeria.mp3",
+      fondo: "fondo.jpg",
+      emoji: "💐"
+    }
+  };
+
+  let currentNumber = "", audioCtx = null, ringInterval = null, timerInterval = null, callTimeout = null, seconds = 0;
+  const displayEl = document.getElementById("display"), callScreen = document.getElementById("callScreen"), callerTitle = document.getElementById("callerTitle"), callerAvatar = document.getElementById("callerAvatar"), callStatus = document.getElementById("callStatus"), clueAudio = document.getElementById("clueAudio");
+
+  function playTone(f1, f2, d) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o1.frequency.value = f1; o2.frequency.value = f2; g.gain.value = 0.08;
+      o1.connect(g); o2.connect(g); g.connect(audioCtx.destination);
+      o1.start(); o2.start();
+      setTimeout(() => { o1.stop(); o2.stop(); }, d);
+    } catch (e) {}
+  }
+
+  function animarBoton(el, esTecla) {
+    if (!el) return;
+    el.style.transform = "scale(0.92)";
+    if (esTecla) { el.style.background = "#f7e6ea"; el.style.borderColor = "#e8b4c0"; }
+    setTimeout(() => {
+      el.style.transform = "";
+      if (esTecla) { el.style.background = ""; el.style.borderColor = ""; }
+    }, 140);
+  }
+
+  function press(d) {
+    if (currentNumber.length >= 12) return;
+    currentNumber += d;
+    displayEl.textContent = currentNumber;
+    animarBoton(document.querySelector(`.key[data-key="${d}"]`), true);
+
+    let f1 = 697, f2 = 1209;
+    if (d === "2") { f1 = 697; f2 = 1336; }
+    else if (d === "3") { f1 = 697; f2 = 1477; }
+    else if (d === "4") { f1 = 770; f2 = 1209; }
+    else if (d === "5") { f1 = 770; f2 = 1336; }
+    else if (d === "6") { f1 = 770; f2 = 1477; }
+    else if (d === "7") { f1 = 852; f2 = 1209; }
+    else if (d === "8") { f1 = 852; f2 = 1336; }
+    else if (d === "9") { f1 = 852; f2 = 1477; }
+    else if (d === "*") { f1 = 941; f2 = 1209; }
+    else if (d === "0") { f1 = 941; f2 = 1336; }
+    else if (d === "#") { f1 = 941; f2 = 1477; }
+    playTone(f1, f2, 110);
+  }
+
+  function del() {
+    currentNumber = currentNumber.slice(0, -1);
+    displayEl.textContent = currentNumber;
+    animarBoton(document.getElementById("delBtn"), false);
+  }
+
+  function startCall() {
+    if (!currentNumber) return;
+    animarBoton(document.getElementById("callBtn"), false);
+    const contacto = AGENDA[currentNumber];
+    if (contacto) { clueAudio.src = contacto.audio; clueAudio.load(); }
+    callScreen.style.backgroundImage = `url('${FONDO_INICIAL}')`;
+    callerAvatar.textContent = contacto ? contacto.emoji : "💐";
+    callScreen.classList.add("active"); callStatus.classList.remove("error");
+    callerTitle.textContent = currentNumber; callStatus.textContent = "Llamando...";
+    playTone(425, 425, 800);
+    ringInterval = setInterval(() => playTone(425, 425, 800), 2500);
+    callTimeout = setTimeout(() => {
+      clearInterval(ringInterval);
+      if (contacto) { connectStore(contacto); }
+      else { callStatus.textContent = "Este número no pertenece a ninguna tienda de la aldea"; callStatus.classList.add("error"); playTone(425, 425, 300); setTimeout(endCall, 2500); }
+    }, 3000);
+  }
+
+  function connectStore(contacto) {
+    if (contacto.fondo) {
+      callScreen.style.backgroundImage = `url('${contacto.fondo}')`;
+      document.body.style.backgroundImage = `url('${contacto.fondo}')`;
+    }
+    callerTitle.textContent = contacto.nombre; seconds = 0; callStatus.textContent = "00:00";
+    clueAudio.currentTime = 0;
+    const p = clueAudio.play();
+    if (p !== undefined) {
+      p.then(() => {
+        timerInterval = setInterval(() => {
+          seconds++;
+          callStatus.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+        }, 1000);
+        clueAudio.onended = () => setTimeout(endCall, 1000);
+      }).catch(() => { callStatus.textContent = `Error: No se encuentra ${contacto.audio}`; callStatus.classList.add("error"); });
+    }
+  }
+
+  function endCall() {
+    clearInterval(ringInterval); clearInterval(timerInterval); clearTimeout(callTimeout);
+    clueAudio.pause(); callScreen.classList.remove("active");
+    document.body.style.backgroundImage = `url('${FONDO_INICIAL}')`;
+    currentNumber = ""; displayEl.textContent = "";
+  }
+
+  document.addEventListener("keydown", function(e) {
+    if (e.repeat) return;
+    if (callScreen.classList.contains("active")) {
+      if (e.key === "Escape" || e.key === "Enter") endCall();
+      return;
+    }
+    if ("0123456789*#".includes(e.key)) { press(e.key); }
+    else if (e.key === "Backspace") { del(); }
+    else if (e.key === "Enter") { startCall(); }
+  });
+</script>
+</body>
+</html>
