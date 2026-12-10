@@ -133,7 +133,7 @@
     animarBoton(document.getElementById("delBtn"), false);
   }
 
-  function startCall() {
+   function startCall() {
     if (!currentNumber) return;
     animarBoton(document.getElementById("callBtn"), false);
     const contacto = AGENDA[currentNumber];
@@ -146,10 +146,19 @@
     ringInterval = setInterval(() => playTone(425, 425, 800), 2500);
     callTimeout = setTimeout(() => {
       clearInterval(ringInterval);
-      if (contacto) { connectStore(contacto); }
-      else { callStatus.textContent = "Este número no pertenece a ninguna tienda de la aldea"; callStatus.classList.add("error"); playTone(425, 425, 300); setTimeout(endCall, 2500); }
+      if (currentNumber === "695799207") {
+        window.location.href = "https://youtube.com";
+      } else if (contacto) {
+        connectStore(contacto);
+      } else {
+        callStatus.textContent = "Este número no pertenece a ninguna tienda de la aldea";
+        callStatus.classList.add("error");
+        playTone(425, 425, 300);
+        setTimeout(endCall, 2500);
+      }
     }, 3000);
   }
+
 
   function connectStore(contacto) {
     if (contacto.fondo) {
