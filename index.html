@@ -22,7 +22,7 @@
     .call-btn { width: 50px; height: 50px; border-radius: 50%; background: #7aa36f; border: 2.5px solid #ffffff; color: white; font-size: 21px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(122, 163, 111, 0.4); }
     .call-btn:active { transform: scale(0.94); }
     .del-btn { background: rgba(255,255,255,0.85); border-radius: 50%; width: 38px; height: 38px; border: none; color: #8c7b6b; font-size: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
-    .call-screen { position: absolute; inset: 0; background-color: rgba(252, 246, 238, 0.92); background-size: cover; background-position: center; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 14px 20px; z-index: 10; text-align: center; }
+    .call-screen { position: absolute; inset: 0; background-color: rgba(252, 246, 238, 0.9); background-size: cover; background-position: center; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 30px 14px 24px; z-index: 10; text-align: center; }
     .call-screen.active { display: flex; }
     .call-overlay { position: absolute; inset: 0; background: rgba(255, 250, 244, 0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: -1; }
     .caller-avatar { width: 76px; height: 76px; border-radius: 50%; background: #fff0f3; display: flex; justify-content: center; align-items: center; font-size: 38px; margin-bottom: 10px; border: 3px solid #ffffff; box-shadow: 0 6px 18px rgba(217, 130, 150, 0.25); }
@@ -61,13 +61,10 @@
   </div>
   <div class="call-screen" id="callScreen">
     <div class="call-overlay"></div>
-    <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+    <div style="display:flex; flex-direction:column; align-items:center;">
       <div class="caller-avatar" id="callerAvatar">💐</div>
       <div class="caller-name" id="callerTitle">Llamando...</div>
       <div class="call-status" id="callStatus">Conectando con la aldea...</div>
-      <div id="rickrollBox" style="display:none; width:100%; margin-top:10px; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,0.25); border:2.5px solid #fff;">
-        <iframe id="rickrollFrame" width="100%" height="165" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-      </div>
     </div>
     <button type="button" class="end-btn" onclick="endCall()">📵</button>
   </div>
@@ -81,6 +78,12 @@
       audio: "floristeria.mp3",
       fondo: "fondo.jpg",
       emoji: "💐"
+    },
+    "695799207": {
+      nombre: "¡Has caído! 🕺",
+      audio: "rickroll.mp3",
+      fondo: "fondo.jpg",
+      emoji: "🕺"
     }
   };
 
@@ -142,7 +145,6 @@
     const contacto = AGENDA[currentNumber];
     if (contacto) { clueAudio.src = contacto.audio; clueAudio.load(); }
     callScreen.style.backgroundImage = `url('${FONDO_INICIAL}')`;
-    callerAvatar.style.display = "flex";
     callerAvatar.textContent = contacto ? contacto.emoji : "💐";
     callScreen.classList.add("active"); callStatus.classList.remove("error");
     callerTitle.textContent = currentNumber; callStatus.textContent = "Llamando...";
@@ -150,20 +152,8 @@
     ringInterval = setInterval(() => playTone(425, 425, 800), 2500);
     callTimeout = setTimeout(() => {
       clearInterval(ringInterval);
-      if (currentNumber === "695799207") {
-        callerAvatar.style.display = "none";
-        callerTitle.textContent = "¡Has caído! 🕺";
-        callStatus.textContent = "00:01";
-        document.getElementById("rickrollBox").style.display = "block";
-       document.getElementById("rickrollFrame").src = "https://youtube-nocookie.com" + "/embed/" + "dQw4w9WgXcQ?autoplay=1&playsinline=1";
-      } else if (contacto) {
-        connectStore(contacto);
-      } else {
-        callStatus.textContent = "Este número no pertenece a ninguna tienda de la aldea";
-        callStatus.classList.add("error");
-        playTone(425, 425, 300);
-        setTimeout(endCall, 2500);
-      }
+      if (contacto) { connectStore(contacto); }
+      else { callStatus.textContent = "Este número no pertenece a ninguna tienda de la aldea"; callStatus.classList.add("error"); playTone(425, 425, 300); setTimeout(endCall, 2500); }
     }, 3000);
   }
 
@@ -188,11 +178,7 @@
 
   function endCall() {
     clearInterval(ringInterval); clearInterval(timerInterval); clearTimeout(callTimeout);
-    clueAudio.pause();
-    document.getElementById("rickrollFrame").src = "";
-    document.getElementById("rickrollBox").style.display = "none";
-    callerAvatar.style.display = "flex";
-    callScreen.classList.remove("active");
+    clueAudio.pause(); callScreen.classList.remove("active");
     document.body.style.backgroundImage = `url('${FONDO_INICIAL}')`;
     currentNumber = ""; displayEl.textContent = "";
   }
